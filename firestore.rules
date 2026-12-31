@@ -9,8 +9,7 @@ service cloud.firestore {
       return signedIn()
         && request.auth.token.email_verified == true
         && request.auth.token.email in [
-          'almagiardiniweb@gmail.com',
-          'almagiardini.bologna@gmail.com'
+          'almagiardiniweb@gmail.com'
         ];
     }
 
