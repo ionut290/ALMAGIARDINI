@@ -1,19 +1,70 @@
 {
-  "articles": [
-    {
-      "title": "Il Settore Fitosanitario informa 2027. Partecipa agli incontri sugli organismi nocivi rivolti agli Operatori professionali",
-      "url": "https://agricoltura.regione.emilia-romagna.it/fitosanitario/notizie/2026/incontri-sugli-organismi-nocivi-2027",
-      "date": "2026-12-30"
-    },
-    {
-      "title": "Cavallette, fine dell'emergenza estiva: il Settore Fitosanitario raccoglie le segnalazioni dal territorio",
-      "url": "https://agricoltura.regione.emilia-romagna.it/fitosanitario/notizie/2026/cavallette-fine-dellemergenza-estiva-il-settore-fitosanitario-raccoglie-le-segnalazioni-dal-territorio",
-      "date": "2026-09-04"
-    },
-    {
-      "title": "Flavescenza dorata della vite: trattamenti, controlli ed estirpi per difendere i vigneti",
-      "url": "https://agricoltura.regione.emilia-romagna.it/fitosanitario/notizie/2026/trattamenti-controlli-estirpi-contro-flavescenza",
-      "date": "2026-07-28"
-    }
-  ]
+  "sources": {
+    "fitosanitario": [
+      {
+        "title": "Il Settore Fitosanitario informa 2027. Partecipa agli incontri sugli organismi nocivi rivolti agli Operatori professionali",
+        "url": "https://agricoltura.regione.emilia-romagna.it/fitosanitario/notizie/2026/incontri-sugli-organismi-nocivi-2027",
+        "date": "2026-12-30"
+      },
+      {
+        "title": "Cavallette, fine dell'emergenza estiva: il Settore Fitosanitario raccoglie le segnalazioni dal territorio",
+        "url": "https://agricoltura.regione.emilia-romagna.it/fitosanitario/notizie/2026/cavallette-fine-dellemergenza-estiva-il-settore-fitosanitario-raccoglie-le-segnalazioni-dal-territorio",
+        "date": "2026-09-04"
+      },
+      {
+        "title": "Flavescenza dorata della vite: trattamenti, controlli ed estirpi per difendere i vigneti",
+        "url": "https://agricoltura.regione.emilia-romagna.it/fitosanitario/notizie/2026/trattamenti-controlli-estirpi-contro-flavescenza",
+        "date": "2026-07-28"
+      },
+      {
+        "title": "Sconsigliato l’impiego di trappole a feromoni per la cattura di Popillia japonica al di fuori dell’area focolaio",
+        "url": "https://agricoltura.regione.emilia-romagna.it/fitosanitario/notizie/2026/sconsigliato-limpiego-di-trappole-a-feromoni-per-la-cattura-di-popillia-japonica-al-di-fuori-dellarea-focolaio",
+        "date": "2026-07-02"
+      }
+    ],
+    "parchi": [
+      {
+        "title": "Una nuova area protetta per i gessi e i boschi delle colline bolognesi",
+        "url": "https://ambiente.regione.emilia-romagna.it/it/parchi-natura2000/notizie/notizie-2026/una-nuova-area-protetta-per-i-gessi-e-i-boschi-delle-colline-bolognesi",
+        "date": "2026-12-23"
+      },
+      {
+        "title": "Un anno in compagnia degli alberi monumentali: è pronto il Calendario 2027",
+        "url": "https://ambiente.regione.emilia-romagna.it/it/parchi-natura2000/notizie/notizie-2026/calendario-am-2027",
+        "date": "2026-12-17"
+      },
+      {
+        "title": "Boschi vetusti dell’Emilia-Romagna, via libera alla Direttiva regionale per l’individuazione e la tutela di aree forestali di grande valore naturalistico e paesaggistico",
+        "url": "https://ambiente.regione.emilia-romagna.it/it/parchi-natura2000/notizie/notizie-2026/boschi-vetusti-dellemilia-romagna-via-libera-alla-direttiva-regionale-per-lindividuazione-e-la-tutela-di-aree-forestali-di-grande-valore-naturalistico-e-paesaggistico",
+        "date": "2026-12-17"
+      },
+      {
+        "title": "Alberi monumentali, più tempo per concludere gli interventi finanziati nel 2026",
+        "url": "https://ambiente.regione.emilia-romagna.it/it/parchi-natura2000/notizie/notizie-2026/proroga-lavori-bando-am-2026",
+        "date": "2026-12-14"
+      }
+    ],
+    "ispra": [
+      {
+        "title": "Rapporti Direttive Natura e Regolamento esotiche invasive (2019 - 2024)",
+        "url": "https://www.isprambiente.gov.it/it/news/rapporti-direttive-natura-e-regolamento-esotiche-invasive-2019-2024",
+        "date": "2026-12-23"
+      },
+      {
+        "title": "Pubblicato il \"Rapporto nazionale pesticidi nelle acque – Dati al 2023\" di SNPA",
+        "url": "https://www.isprambiente.gov.it/it/news/pubblicato-il-rapporto-nazionale-pesticidi-nelle-acque-dati-al-2023-di-snpa",
+        "date": "2026-12-22"
+      },
+      {
+        "title": "Bilancio idrologico nazionale: stime BIGBANG e indicatori sulla risorsa idrica. Aggiornamento 2024 e 2025",
+        "url": "https://www.isprambiente.gov.it/it/news/bilancio-idrologico-nazionale-stime-bigbang-e-indicatori-sulla-risorsa-idrica-aggiornamento-2024-e-2025",
+        "date": "2026-12-21"
+      },
+      {
+        "title": "Copernicus, Osservazione della Terra e sistemi di conoscenza per l'agricoltura",
+        "url": "https://www.isprambiente.gov.it/it/news/copernicus-osservazione-della-terra-e-sistemi-di-conoscenza-per-lagricoltura",
+        "date": "2026-12-11"
+      }
+    ]
+  }
 }

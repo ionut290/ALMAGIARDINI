@@ -185,7 +185,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 18px;
+      gap: 8px;
       padding: 4px 12px 12px;
       color: var(--forest);
       font-size: 13px;
@@ -202,6 +202,13 @@
       font-size: 26px;
       line-height: 1;
       cursor: pointer;
+    }
+    .journal-controls .journal-auto {
+      width: auto;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 750;
+      white-space: nowrap;
     }
     .journal-controls button:disabled { opacity: .42; cursor: default; }
     .green-journal :focus-visible { outline: 2px solid #55723c; outline-offset: -2px; }
@@ -272,7 +279,7 @@
               <a href="https://www.rhs.org.uk/container-gardening/maintenance">Leggi la guida della Royal Horticultural Society ↗</a>
             </div>
           </li>
-          <li class="journal-slide">
+          <li class="journal-slide" data-news-slide>
             <img class="journal-media" src="assets/servizi/potatura-siepi.webp" alt="" width="660" height="327" loading="lazy">
             <div class="journal-story">
               <span class="journal-topic">Notizie dall’Emilia-Romagna</span>
@@ -328,13 +335,56 @@
               <p class="journal-credit"><a href="https://commons.wikimedia.org/wiki/File:Timelapse_of_lettuce_emerging.webm">Dwight Sipler, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · video ridimensionato.</p>
             </div>
           </li>
+          <li class="journal-slide">
+            <div class="journal-video">
+              <video class="journal-media" controls muted playsinline preload="none" poster="assets/rubrica/fiore-timelapse.webp" aria-label="Un fiore si apre in pochi secondi">
+                <source src="assets/rubrica/fiore-timelapse.mp4" type="video/mp4">
+              </video>
+              <button type="button" data-play-video hidden>Riproduci video</button>
+            </div>
+            <div class="journal-story">
+              <span class="journal-topic">Video · Botanica</span>
+              <h3>Un fiore si apre in pochi secondi</h3>
+              <p>Osserva come i petali si distendono in questa ripresa accelerata dell’apertura di un fiore.</p>
+              <p class="journal-credit"><a href="https://commons.wikimedia.org/wiki/File:Time-lapse_of_a_flower_blooming.webm">Ajith Samuel, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · adattato per il sito.</p>
+            </div>
+          </li>
+          <li class="journal-slide">
+            <div class="journal-video">
+              <video class="journal-media" controls muted playsinline preload="none" poster="assets/rubrica/geranio.webp" aria-label="Il geranio, dal bocciolo al fiore">
+                <source src="assets/rubrica/geranio.mp4" type="video/mp4">
+              </video>
+              <button type="button" data-play-video hidden>Riproduci video</button>
+            </div>
+            <div class="journal-story">
+              <span class="journal-topic">Video · Botanica</span>
+              <h3>Il geranio, dal bocciolo al fiore</h3>
+              <p>Una sequenza di fotografie mostra l’apertura del fiore di geranio.</p>
+              <p class="journal-credit"><a href="https://commons.wikimedia.org/wiki/File:GeraniumFlowerUnfurl2.gif">Andrew Dunn, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · adattato per il sito.</p>
+            </div>
+          </li>
+          <li class="journal-slide">
+            <div class="journal-video">
+              <video class="journal-media" controls muted playsinline preload="none" poster="assets/rubrica/germogli-luce.webp" aria-label="Come crescono i germogli verso la luce">
+                <source src="assets/rubrica/germogli-luce.mp4" type="video/mp4">
+              </video>
+              <button type="button" data-play-video hidden>Riproduci video</button>
+            </div>
+            <div class="journal-story">
+              <span class="journal-topic">Video · Botanica</span>
+              <h3>Come crescono i germogli verso la luce</h3>
+              <p>Nel filmato l’illuminazione arriva dal basso. Osserva come i germogli di fagiolo mungo cambiano direzione mentre crescono.</p>
+              <p class="journal-credit"><a href="https://commons.wikimedia.org/wiki/File:Growth_of_mung_bean_seedlings.webm">Heiti Paves, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · adattato per il sito.</p>
+            </div>
+          </li>
         </ol>
         <div class="journal-controls" hidden>
           <button type="button" aria-controls="rubrica-slide" aria-label="Diapositiva precedente" data-previous>‹</button>
           <span class="journal-count" aria-live="polite"></span>
           <button type="button" aria-controls="rubrica-slide" aria-label="Diapositiva successiva" data-next>›</button>
+          <button type="button" class="journal-auto" aria-controls="rubrica-slide" data-rotation>Pausa</button>
         </div>
-        <a class="journal-news" href="https://agricoltura.regione.emilia-romagna.it/fitosanitario/notizie">Tutte le notizie del Servizio fitosanitario regionale ↗</a>
+        <a class="journal-news" href="https://agricoltura.regione.emilia-romagna.it/fitosanitario/notizie">Archivio del Servizio fitosanitario regionale ↗</a>
       </aside>
       <div class="about-copy"><div class="eyebrow">Il nostro modo di lavorare</div><h2>Un giardino curato si vede. E si vive.</h2><p>Ogni spazio verde ha caratteristiche proprie. Per questo ascoltiamo le tue esigenze, valutiamo gli spazi e proponiamo un lavoro adatto al contesto e alla manutenzione che desideri.</p><ul class="ticks"><li><b>✓</b> Ascolto e sopralluogo per capire il lavoro</li><li><b>✓</b> Proposte chiare e adatte alle tue esigenze</li><li><b>✓</b> Cura dei dettagli in ogni intervento</li></ul><a href="#contatti" class="button" style="background:var(--lime);color:var(--forest)">Contattaci <span>↗</span></a></div></div></section>
     <section class="process" id="come-lavoriamo"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Semplice, passo dopo passo</div><h2>Dal primo contatto<br>al lavoro finito.</h2></div><p>Un percorso diretto per capire cosa ti serve e organizzare l’intervento con chiarezza.</p></div><div class="steps"><article class="step"><small>01 / CI RACCONTI</small><h3>Ci spieghi cosa ti serve</h3><p>Descrivici lo spazio e il lavoro che hai in mente, anche con qualche foto.</p></article><article class="step"><small>02 / VALUTIAMO</small><h3>Concordiamo i dettagli</h3><p>Definiamo insieme l’intervento, i tempi e la soluzione più adatta.</p></article><article class="step"><small>03 / CI PRENDIAMO CURA</small><h3>Facciamo il lavoro</h3><p>Interveniamo con attenzione e lasciamo il tuo spazio ordinato e curato.</p></article></div></div></section>
