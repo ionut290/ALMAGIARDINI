@@ -1,0 +1,39 @@
+name: Notizie della rubrica verde
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/rubrica-verde.yml'
+      - 'scripts/aggiorna-rubrica.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aggiorna-rubrica-verde
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+      - run: python3 scripts/aggiorna-rubrica.py
+      - name: Salva le notizie aggiornate
+        run: |
+          if git diff --quiet -- assets/rubrica/notizie.json; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/rubrica/notizie.json
+          git commit -m "Aggiorna le notizie della rubrica verde"
+          git pull --rebase origin main
+          git push origin HEAD:main

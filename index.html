@@ -111,7 +111,7 @@
       color: var(--ink);
     }
     .journal-header {
-      min-height: 152px;
+      min-height: 116px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -124,48 +124,69 @@
       color: white;
       font-size: clamp(32px, 4vw, 43px);
     }
-    .journal-list { padding: 0 20px; }
-    .journal-list details + details { border-top: 1px solid var(--line); }
-    .journal-list summary {
+    .journal-track {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 30px;
-      align-items: center;
-      gap: 5px 12px;
-      min-height: 64px;
-      padding: 11px 0;
-      cursor: pointer;
+      grid-auto-flow: column;
+      grid-auto-columns: 100%;
+      width: 100%;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      margin: 0;
+      padding: 0;
       list-style: none;
     }
-    .journal-list summary::-webkit-details-marker { display: none; }
+    .journal-track::-webkit-scrollbar { display: none; }
+    .journal-slide { min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+    .journal-media {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: #243f2e;
+    }
+    video.journal-media { object-fit: contain; }
+    .journal-story { padding: 16px 20px; }
+    .journal-story h3 { margin: 5px 0 8px; color: var(--forest); font-size: 19px; line-height: 1.24; overflow-wrap: anywhere; }
     .journal-topic {
-      grid-column: 1;
       color: #4a6342;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: .07em;
       text-transform: uppercase;
     }
-    .journal-title { grid-column: 1; color: var(--forest); font-weight: 800; line-height: 1.3; }
-    .journal-toggle {
-      grid-column: 2;
-      grid-row: 1 / span 2;
-      display: grid;
-      place-items: center;
-      width: 30px;
-      height: 30px;
+    .about .journal-story p { margin: 0 0 8px; color: #43534a; font-size: 14px; }
+    .about .journal-story .journal-credit, .journal-credit a { font-size: 12px; }
+    .journal-headlines { padding: 0; margin: 0; list-style: none; }
+    .journal-headlines li { display: grid; padding: 5px 0; gap: 2px; }
+    .journal-headlines time { color: #43534a; font-size: 12px; }
+    .journal-headlines a { overflow-wrap: anywhere; }
+    .journal-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 4px 12px 12px;
+      color: var(--forest);
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .journal-controls[hidden] { display: none; }
+    .journal-controls button {
+      width: 44px;
+      height: 44px;
+      border: 0;
       border-radius: 50%;
       background: #e6edd9;
       color: var(--forest);
-      font-size: 19px;
+      font-size: 26px;
       line-height: 1;
+      cursor: pointer;
     }
-    .journal-list details[open] .journal-toggle { transform: rotate(45deg); }
-    .journal-list summary:focus-visible, .green-journal a:focus-visible {
-      outline: 2px solid #55723c;
-      outline-offset: 3px;
-    }
-    .journal-article { padding: 0 0 15px; }
-    .about .journal-article p { margin: 0 0 8px; color: #43534a; font-size: 14px; }
+    .journal-controls button:disabled { opacity: .42; cursor: default; }
+    .green-journal :focus-visible { outline: 2px solid #55723c; outline-offset: -2px; }
     .green-journal a {
       color: var(--forest);
       font-size: 13px;
@@ -223,35 +244,71 @@
           <div class="eyebrow">La rubrica ALMAGIARDINI</div>
           <h2 id="titolo-rubrica-verde">Il verde da vicino</h2>
         </div>
-        <div class="journal-list">
-          <details name="rubrica-verde">
-            <summary><span class="journal-topic">Lavori di stagione</span><span class="journal-title">Come proteggere i vasi dal gelo</span><span class="journal-toggle" aria-hidden="true">+</span></summary>
-            <div class="journal-article">
-              <p>Raggruppa i vasi più esposti vicino a una parete riparata e togli i sottovasi se trattengono acqua. Puoi proteggere i contenitori più esposti con un rivestimento isolante. Controlla il terriccio dei sempreverdi al riparo dalla pioggia e annaffia solo se serve e se non sono previste gelate.</p>
-              <a href="https://www.rhs.org.uk/container-gardening/maintenance">Approfondisci su Royal Horticultural Society ↗</a>
+        <ol class="journal-track" id="rubrica-slide" tabindex="0" aria-label="Diapositive della rubrica verde">
+          <li class="journal-slide">
+            <img class="journal-media" src="assets/rubrica/vasi-inverno.webp" alt="Vasi di terracotta protetti dal gelo vicino a una parete" width="700" height="394" loading="lazy">
+            <div class="journal-story">
+              <span class="journal-topic">Lavori di stagione</span>
+              <h3>Come proteggere i vasi dal gelo</h3>
+              <p>Raggruppa i vasi più esposti vicino a una parete riparata e togli i sottovasi se trattengono acqua. Isola i vasi più esposti e controlla il terriccio dei sempreverdi al riparo dalla pioggia.</p>
+              <a href="https://www.rhs.org.uk/container-gardening/maintenance">Leggi la guida della Royal Horticultural Society ↗</a>
             </div>
-          </details>
-          <details name="rubrica-verde">
-            <summary><span class="journal-topic">Salute delle piante</span><span class="journal-title">Patina bianca sulle rose? Potrebbe essere oidio</span><span class="journal-toggle" aria-hidden="true">+</span></summary>
-            <div class="journal-article">
-              <p>Il mal bianco può apparire come una polvere chiara su foglie, germogli e boccioli. Sulle foglie giovani può accompagnarsi ad arricciamenti. Osserva dove compare la patina e confronta i sintomi prima di scegliere un trattamento.</p>
+          </li>
+          <li class="journal-slide">
+            <img class="journal-media" src="assets/servizi/potatura-siepi.webp" alt="" width="660" height="327" loading="lazy">
+            <div class="journal-story">
+              <span class="journal-topic">Notizie dall’Emilia-Romagna</span>
+              <h3>Dal Servizio fitosanitario</h3>
+              <ul class="journal-headlines" data-latest-news>
+                <li><time datetime="2026-12-30">30 dic 2026</time><a href="https://agricoltura.regione.emilia-romagna.it/fitosanitario/notizie/2026/incontri-sugli-organismi-nocivi-2027">Incontri fitosanitari per chi lavora nel verde</a></li>
+              </ul>
+            </div>
+          </li>
+          <li class="journal-slide">
+            <video class="journal-media" controls muted playsinline preload="none" poster="assets/rubrica/bombo-fiori.webp" aria-label="Video di un bombo tra i fiori">
+              <source src="assets/rubrica/bombo-fiori.mp4" type="video/mp4">
+            </video>
+            <div class="journal-story">
+              <span class="journal-topic">Video · Impollinatori</span>
+              <h3>Un bombo tra i fiori</h3>
+              <p>Osserva come si sposta da un fiore all’altro e si ferma tra i petali.</p>
+              <p class="journal-credit"><a href="https://commons.wikimedia.org/wiki/File:Bumblebee_on_flowers.webm">Роман Рябенко, Wikimedia Commons</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> · video senza audio.</p>
+            </div>
+          </li>
+          <li class="journal-slide">
+            <img class="journal-media" src="assets/servizi/prato-aiuole.webp" alt="" width="660" height="327" loading="lazy">
+            <div class="journal-story">
+              <span class="journal-topic">Salute delle piante</span>
+              <h3>Patina bianca sulle rose? Potrebbe essere oidio</h3>
+              <p>Il mal bianco può apparire come una polvere chiara su foglie, germogli e boccioli. Sulle foglie giovani può accompagnarsi ad arricciamenti.</p>
               <a href="https://www.rhs.org.uk/disease/rose-powdery-mildew">Guarda i sintomi su Royal Horticultural Society ↗</a>
             </div>
-          </details>
-          <details name="rubrica-verde">
-            <summary><span class="journal-topic">Curiosità</span><span class="journal-title">Le foglie cadute possono tornare utili alle aiuole</span><span class="journal-toggle" aria-hidden="true">+</span></summary>
-            <div class="journal-article">
-              <p>Le foglie di faggio, quercia e carpino, lasciate decomporsi, formano un terriccio di foglie. Quando il materiale è maturo, puoi usarlo per coprire il terreno attorno alle piante. È un modo semplice per riutilizzare ciò che cade in giardino.</p>
+          </li>
+          <li class="journal-slide">
+            <img class="journal-media" src="assets/servizi/pulizia-stagionale.webp" alt="Foglie autunnali raccolte con un rastrello" width="660" height="327" loading="lazy">
+            <div class="journal-story">
+              <span class="journal-topic">Curiosità</span>
+              <h3>Le foglie cadute tornano utili alle aiuole</h3>
+              <p>Lasciando decomporre le foglie di faggio, quercia e carpino ottieni un terriccio. Quando è maturo, puoi usarlo per coprire il terreno attorno alle piante.</p>
               <a href="https://www.rhs.org.uk/soil-composts-mulches/leaf-mould">Leggi la guida della Royal Horticultural Society ↗</a>
             </div>
-          </details>
-          <details name="rubrica-verde">
-            <summary><span class="journal-topic">Notizie dall’Emilia-Romagna · <time datetime="2026-12-30">30 dic 2026</time></span><span class="journal-title">Incontri fitosanitari per chi lavora nel verde</span><span class="journal-toggle" aria-hidden="true">+</span></summary>
-            <div class="journal-article">
-              <p>La Regione propone cinque incontri online per operatori professionali tra gennaio e febbraio 2027. Tra i temi ci sono la Popillia japonica il 27 gennaio e la Xylella fastidiosa il 3 febbraio. È richiesta l’iscrizione.</p>
-              <a href="https://agricoltura.regione.emilia-romagna.it/fitosanitario/notizie/2026/incontri-sugli-organismi-nocivi-2027">Programma e iscrizioni sul sito della Regione ↗</a>
+          </li>
+          <li class="journal-slide">
+            <video class="journal-media" controls muted playsinline preload="none" poster="assets/rubrica/lattuga.webp" aria-label="Video accelerato di una piantina di lattuga che spunta dal terreno">
+              <source src="assets/rubrica/lattuga.mp4" type="video/mp4">
+            </video>
+            <div class="journal-story">
+              <span class="journal-topic">Video · Orto</span>
+              <h3>Come spunta una piantina di lattuga</h3>
+              <p>Il filmato accelerato mostra il momento in cui la piantina emerge dal terreno.</p>
+              <p class="journal-credit"><a href="https://commons.wikimedia.org/wiki/File:Timelapse_of_lettuce_emerging.webm">Dwight Sipler, Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · video ridimensionato.</p>
             </div>
-          </details>
+          </li>
+        </ol>
+        <div class="journal-controls" hidden>
+          <button type="button" aria-controls="rubrica-slide" aria-label="Diapositiva precedente" data-previous>‹</button>
+          <span class="journal-count" aria-live="polite"></span>
+          <button type="button" aria-controls="rubrica-slide" aria-label="Diapositiva successiva" data-next>›</button>
         </div>
         <a class="journal-news" href="https://agricoltura.regione.emilia-romagna.it/fitosanitario/notizie">Tutte le notizie del Servizio fitosanitario regionale ↗</a>
       </aside>
@@ -292,5 +349,6 @@
     plantForm.addEventListener('submit',async e=>{e.preventDefault();const query=document.querySelector('#plant-query').value.trim();plantStatus.textContent='Cerco le informazioni botaniche…';plantResults.replaceChildren();try{const response=await fetch(`https://almagiardini-botanica.ionut29019.workers.dev/plants?q=${encodeURIComponent(query)}`);const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Ricerca non disponibile.');if(!payload.data?.length){plantStatus.textContent='Non ho trovato risultati: prova con un altro nome.';return}plantStatus.textContent=`Risultati trovati: ${payload.data.length}`;payload.data.forEach(plant=>{const card=document.createElement('article');card.className='plant-result';if(plant.image){const img=document.createElement('img');img.src=plant.image;img.alt=plant.name;img.loading='lazy';card.append(img)}const body=document.createElement('div');const title=document.createElement('strong');title.textContent=plant.name;body.append(title);if(plant.scientificName){const sci=document.createElement('small');sci.textContent=plant.scientificName;body.append(sci)}const detail=document.createElement('small');detail.style.display='block';const sunlight=plant.sunlight?.length?`Luce: ${plant.sunlight.join(', ')}`:'';const watering=plant.watering?`Irrigazione: ${plant.watering}`:'';detail.textContent=[sunlight,watering].filter(Boolean).join(' · ')||'Dettagli di cura non disponibili';body.append(detail);card.append(body);plantResults.append(card)})}catch(err){plantStatus.textContent=err.message||'Servizio temporaneamente non disponibile.'}});
     document.querySelector('#year').textContent=new Date().getFullYear();
   </script>
+  <script src="rubrica-verde.js" defer></script>
 </body>
 </html>
