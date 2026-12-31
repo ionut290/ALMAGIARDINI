@@ -69,7 +69,7 @@
     const links=document.querySelector('.links');
     menuButton.addEventListener('click',()=>{const open=links.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',open?'Chiudi menu':'Apri menu')});
     links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menuButton.setAttribute('aria-expanded','false')}));
-    document.querySelectorAll('.service').forEach(card=>{const open=()=>{const title=card.querySelector('h3').textContent;location.href='consigli-verde.html?categoria='+encodeURIComponent(title)+'&v=20261231'};card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
+    document.querySelectorAll('.service').forEach(card=>{const open=()=>{const title=card.querySelector('h3').textContent;location.href='consigli-verde.html?categoria='+encodeURIComponent(title)+'&v=richiesta-form-1'};card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
     const plantForm=document.querySelector('#plant-search');
     const plantStatus=document.querySelector('#plant-status');
     const plantResults=document.querySelector('#plant-results');
