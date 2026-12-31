@@ -49,6 +49,35 @@ if (track) {
     }
   });
   visibility.observe(track);
+
+  for (const wrapper of track.querySelectorAll('.journal-video')) {
+    const video = wrapper.querySelector('video');
+    const play = wrapper.querySelector('[data-play-video]');
+    const source = video.querySelector('source');
+    const url = source.src;
+    video.controls = false;
+    source.remove();
+    play.hidden = false;
+    play.addEventListener('click', async () => {
+      play.disabled = true;
+      play.textContent = 'Caricamento…';
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Video non disponibile');
+        video.src = URL.createObjectURL(await response.blob());
+        video.controls = true;
+        play.hidden = true;
+        if (track.children[activeIndex()].contains(video)) {
+          video.play().catch(() => { /* The native play control remains available. */ });
+        }
+      } catch {
+        play.textContent = 'Riprova a caricare';
+      } finally {
+        play.disabled = false;
+      }
+    });
+  }
+
   controls.hidden = false;
   updateControls();
 

@@ -148,6 +148,24 @@
       background: #243f2e;
     }
     video.journal-media { object-fit: contain; }
+    .journal-video { position: relative; }
+    .journal-video [data-play-video]:not([hidden]) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      position: absolute;
+      inset: auto auto 12px 12px;
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: var(--forest);
+      color: white;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
     .journal-story { padding: 16px 20px; }
     .journal-story h3 { margin: 5px 0 8px; color: var(--forest); font-size: 19px; line-height: 1.24; overflow-wrap: anywhere; }
     .journal-topic {
@@ -265,9 +283,12 @@
             </div>
           </li>
           <li class="journal-slide">
+            <div class="journal-video">
             <video class="journal-media" controls muted playsinline preload="none" poster="assets/rubrica/bombo-fiori.webp" aria-label="Video di un bombo tra i fiori">
               <source src="assets/rubrica/bombo-fiori.mp4" type="video/mp4">
             </video>
+              <button type="button" data-play-video hidden>Riproduci video</button>
+            </div>
             <div class="journal-story">
               <span class="journal-topic">Video · Impollinatori</span>
               <h3>Un bombo tra i fiori</h3>
@@ -294,9 +315,12 @@
             </div>
           </li>
           <li class="journal-slide">
+            <div class="journal-video">
             <video class="journal-media" controls muted playsinline preload="none" poster="assets/rubrica/lattuga.webp" aria-label="Video accelerato di una piantina di lattuga che spunta dal terreno">
               <source src="assets/rubrica/lattuga.mp4" type="video/mp4">
             </video>
+              <button type="button" data-play-video hidden>Riproduci video</button>
+            </div>
             <div class="journal-story">
               <span class="journal-topic">Video · Orto</span>
               <h3>Come spunta una piantina di lattuga</h3>
