@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'almagiardiniweb@gmail.com',
+          'almagiardini.bologna@gmail.com'
+        ];
+    }
+
+    function validService(value) {
+      return value in [
+        'Potatura e siepi',
+        'Manutenzione giardini',
+        'Progettazione del verde',
+        'Prato e aiuole',
+        'Pulizia stagionale',
+        'Interventi su richiesta'
+      ];
+    }
+
+    match /users/{userId} {
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'email', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && (!('phone' in request.resource.data) || request.resource.data.phone is string);
+
+      allow get: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && (!('phone' in request.resource.data) || request.resource.data.phone is string);
+
+      allow delete: if false;
+    }
+
+    match /requests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'name', 'email', 'phone', 'service', 'area',
+          'description', 'location', 'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'ownerUid', 'name', 'email', 'phone', 'service', 'area',
+          'description', 'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data['ownerUid'] == request.auth.uid
+        && request.resource.data['email'] == request.auth.token.email
+        && request.resource.data['name'] is string
+        && request.resource.data['name'].size() >= 2
+        && request.resource.data['name'].size() <= 100
+        && request.resource.data['phone'] is string
+        && request.resource.data['phone'].size() >= 6
+        && request.resource.data['phone'].size() <= 30
+        && validService(request.resource.data['service'])
+        && request.resource.data['area'] is string
+        && request.resource.data['area'].size() >= 2
+        && request.resource.data['area'].size() <= 120
+        && request.resource.data['description'] is string
+        && request.resource.data['description'].size() >= 10
+        && request.resource.data['description'].size() <= 4000
+        && request.resource.data['status'] == 'Nuova'
+        && request.resource.data['createdAt'] == request.time
+        && request.resource.data['updatedAt'] == request.time
+        && (!request.resource.data.keys().hasAny(['location']) || request.resource.data['location'] is string);
+
+      allow get, list: if signedIn()
+        && (resource.data['ownerUid'] == request.auth.uid || isAdmin());
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'adminNote', 'updatedAt'
+        ])
+        && request.resource.data['status'] in [
+          'Nuova', 'In valutazione', 'Preventivo inviato',
+          'Intervento programmato', 'Completata', 'Annullata'
+        ]
+        && request.resource.data['updatedAt'] == request.time
+        && (!request.resource.data.keys().hasAny(['adminNote'])
+          || (request.resource.data['adminNote'] is string && request.resource.data['adminNote'].size() <= 2000));
+
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
