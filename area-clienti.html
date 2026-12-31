@@ -41,6 +41,7 @@
         <form id="request-form"><div class="fields">
           <label class="field">Servizio richiesto<select id="service" required></select></label>
           <label class="field">Comune o zona<input id="area" maxlength="120" autocomplete="address-level2" required></label>
+          <label class="field">Telefono per ricontattarti<input id="request-phone" type="tel" autocomplete="tel" minlength="6" maxlength="30" required></label>
           <label class="field full">Descrivi il lavoro<textarea id="description" minlength="10" maxlength="4000" placeholder="Raccontaci cosa ti serve, le dimensioni approssimative e le tue esigenze." required></textarea></label>
           <label class="field full">Posizione esatta (facoltativa)<input id="location" maxlength="180" placeholder="Puoi inserire un indirizzo o condividere le coordinate"><span class="help">La posizione viene aggiunta solo se la inserisci o premi il pulsante qui sotto.</span></label>
           <label class="field full">Foto del lavoro (facoltative)<input id="photos" type="file" accept="image/*" multiple><span class="help" id="photo-help">Puoi aggiungere fino a 3 foto. Verranno ridotte automaticamente prima dell’invio.</span></label>
@@ -212,6 +213,7 @@
       try {
         const profile = await getDoc(doc(db, 'users', user.uid));
         $('welcome-title').textContent = `Ciao, ${profile.data()?.name || user.displayName || 'bentornato'}`;
+        $('request-phone').value = profile.data()?.phone || '';
       } catch { $('welcome-title').textContent = 'Bentornato'; }
       await loadRequests(user);
     });
@@ -231,7 +233,7 @@
           ownerUid: user.uid,
           name: profile.data()?.name || user.displayName || user.email,
           email: user.email,
-          phone: profile.data()?.phone || '',
+          phone: $('request-phone').value.trim(),
           service: $('service').value,
           area: $('area').value.trim(),
           description: $('description').value.trim(),
@@ -251,6 +253,7 @@
           $('request-message').textContent = 'Richiesta inviata; una o più foto non sono state caricate. Puoi contattarci su WhatsApp per condividerle.';
         }
         $('request-form').reset();
+        $('request-phone').value = profile.data()?.phone || '';
         if (!compressedPhotos.length) $('request-message').textContent = 'Richiesta inviata. La trovi nell’elenco qui sotto.';
         $('photo-help').textContent = 'Puoi aggiungere fino a 3 foto. Verranno ridotte automaticamente prima dell’invio.';
         await loadRequests(user);
