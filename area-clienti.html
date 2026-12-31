@@ -199,6 +199,7 @@
             photosButton.disabled = false;
           });
           card.append(photosButton, photosBox);
+          const detailLink = document.createElement('a'); detailLink.className = 'btn secondary'; detailLink.href = `richiesta-dettaglio.html?id=${encodeURIComponent(item.id)}`; detailLink.textContent = 'Apri richiesta e rispondi →'; detailLink.style.marginTop = '12px'; card.append(detailLink);
           return card;
         }));
       } catch {
