@@ -24,10 +24,23 @@
     .contact{padding:88px 0}.contact-box{background:#dce7ce;border-radius:24px;padding:50px;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;position:relative;overflow:hidden}.contact-box:after{content:"";position:absolute;width:300px;height:300px;border:1px solid #b5c9a6;border-radius:50%;right:12%;top:-180px;box-shadow:0 0 0 35px #dce7ce,0 0 0 36px #b5c9a6,0 0 0 74px #dce7ce,0 0 0 75px #b5c9a6}.contact-copy,.contact-actions{position:relative;z-index:1}.contact-box h2{font-family:Georgia,serif;font-size:clamp(34px,4vw,49px);font-weight:500;letter-spacing:-.04em;color:var(--forest);line-height:1.05;margin:12px 0}.contact-box p{color:#596a5b;margin:0}.contact-actions{display:grid;gap:10px;min-width:195px}.contact-actions .button{white-space:nowrap}.contact-actions .secondary{background:transparent;border-color:#aac09b}
     footer{background:#102d20;color:#d4dfd1;padding:30px 0}.foot{display:flex;justify-content:space-between;align-items:center;gap:25px}.foot .brand{color:#f1f5ee}.foot .brand-mark{background:#c6e36b;color:#183b2c}.foot .brand-logo{background:var(--cream);padding:4px 9px;border-radius:10px}.foot p{font-size:12px;color:#aab8a9;margin:6px 0 0}.foot-links{display:flex;gap:22px;font-size:12px;color:#d0dccd}.copy{font-size:11px;color:#849586}
     @media(max-width:800px){.hero-grid,.about-grid{grid-template-columns:1fr;gap:35px}.hero{padding-top:48px}.hero-art{min-height:390px}.section-head{display:block}.section-head p{margin-top:16px}.about-grid{gap:36px}.about-art{height:300px}.contact-box{grid-template-columns:1fr;padding:36px}.contact-actions{display:flex;flex-wrap:wrap}.contact-box:after{right:-70px}.strip .wrap{align-items:flex-start;flex-direction:column;gap:12px}}
-    @media(max-width:620px){.wrap{width:min(100% - 32px,1160px)}.topbar .wrap span:last-child{display:none}.links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--cream);padding:18px 22px 24px;flex-direction:column;align-items:stretch;gap:18px;border-bottom:1px solid var(--line)}.links.open{display:flex}.links .nav-cta{text-align:center}.hero p{font-size:15px}.strip-items{gap:14px 20px}.strip-items span{font-size:12px}.services{grid-template-columns:1fr}.portfolio-grid{grid-template-columns:1fr}.project-wide{grid-column:auto}.project figure,.project-wide figure{height:215px}.steps{grid-template-columns:1fr;gap:24px}.contact{padding:60px 0}.contact-box{padding:29px 22px}.contact-actions{display:grid}.foot{align-items:flex-start;flex-direction:column}.foot-links{flex-wrap:wrap}.copy{margin-top:4px}}
-    @media (max-width: 620px) {
-      .nav { height: 60px; }
-      .brand-logo { width: 118px; height: 50px; }
+    @media(max-width:620px){.wrap{width:min(100% - 32px,1160px)}.topbar .wrap span:last-child{display:none}.hero p{font-size:15px}.strip-items{gap:14px 20px}.strip-items span{font-size:12px}.services{grid-template-columns:1fr}.portfolio-grid{grid-template-columns:1fr}.project-wide{grid-column:auto}.project figure,.project-wide figure{height:215px}.steps{grid-template-columns:1fr;gap:24px}.contact{padding:60px 0}.contact-box{padding:29px 22px}.contact-actions{display:grid}.foot{align-items:flex-start;flex-direction:column}.foot-links{flex-wrap:wrap}.copy{margin-top:4px}}
+    @media (max-width: 900px) {
+      .links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        inset-inline: 0;
+        background: var(--cream);
+        padding: 18px 22px 24px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .links.open { display: flex; }
+      .links .nav-cta { text-align: center; }
+      .foot, .foot-links { flex-wrap: wrap; }
       .menu-btn {
         display: grid;
         place-items: center;
@@ -37,6 +50,10 @@
         font-size: 20px;
         cursor: pointer;
       }
+    }
+    @media (max-width: 620px) {
+      .nav { height: 60px; }
+      .brand-logo { width: 118px; height: 50px; }
 
       section { padding: 52px 0; }
       .hero { padding: 32px 0 44px; }
@@ -57,6 +74,33 @@
         font-size: 0;
       }
     }
+
+    .service {
+      background-image: linear-gradient(90deg, #fcfcf8 20%, rgba(252,252,248,.96) 44%, rgba(252,252,248,.80) 70%, rgba(252,252,248,.04) 100%), var(--service-image);
+      background-size: cover;
+      background-position: center, right center;
+    }
+    .service h3, .service p { max-width: 72%; }
+    .service p { color: #43534a; }
+    .service .arr {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #edf2df;
+      color: var(--forest);
+    }
+
+    @media (min-width: 621px) and (max-width: 900px) {
+      .services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .service--potatura-siepi { --service-image: url('assets/servizi/potatura-siepi.webp'); }
+    .service--manutenzione-giardini { --service-image: url('assets/servizi/manutenzione-giardini.webp'); }
+    .service--progettazione-verde { --service-image: url('assets/servizi/progettazione-verde.webp'); }
+    .service--prato-aiuole { --service-image: url('assets/servizi/prato-aiuole.webp'); }
+    .service--pulizia-stagionale { --service-image: url('assets/servizi/pulizia-stagionale.webp'); }
+    .service--interventi-richiesta { --service-image: url('assets/servizi/interventi-richiesta.webp'); }
   </style>
 </head>
 <body>
@@ -75,12 +119,12 @@
     </div></section>
     <div class="strip"><div class="wrap"><span class="strip-label">Ci occupiamo di</span><div class="strip-items"><span><b aria-hidden="true">✳</b> Giardini</span><span><b aria-hidden="true">✳</b> Potature</span><span><b aria-hidden="true">✳</b> Manutenzione</span><span><b aria-hidden="true">✳</b> Spazi esterni</span></div></div></div>
     <section id="servizi"><div class="wrap"><div class="section-head"><div><div class="eyebrow">I nostri servizi</div><h2>Il verde merita<br>attenzioni diverse.</h2></div><p>Dalla manutenzione periodica agli interventi puntuali: scegliamo insieme ciò che serve davvero al tuo spazio.</p></div><div class="services">
-      <article class="service" tabindex="0" role="button" aria-label="Scopri Potatura e siepi"><div class="service-icon">✂&#xfe0e;</div><span class="arr">↗</span><h3>Potatura e siepi</h3><p>Potature e rifiniture per mantenere piante e siepi ordinate e in salute.</p></article>
-      <article class="service" tabindex="0" role="button" aria-label="Scopri Manutenzione giardini"><div class="service-icon">♧</div><span class="arr">↗</span><h3>Manutenzione giardini</h3><p>Cura regolare del prato e delle aree verdi, secondo la stagione e le necessità.</p></article>
-      <article class="service" tabindex="0" role="button" aria-label="Scopri Progettazione del verde"><div class="service-icon">⌂</div><span class="arr">↗</span><h3>Progettazione del verde</h3><p>Idee e soluzioni per organizzare al meglio giardini, cortili e spazi esterni.</p></article>
-      <article class="service" tabindex="0" role="button" aria-label="Scopri Prato e aiuole"><div class="service-icon">❋</div><span class="arr">↗</span><h3>Prato e aiuole</h3><p>Realizzazione e riordino di superfici verdi e aiuole per dare carattere al giardino.</p></article>
-      <article class="service" tabindex="0" role="button" aria-label="Scopri Pulizia stagionale"><div class="service-icon">♻&#xfe0e;</div><span class="arr">↗</span><h3>Pulizia stagionale</h3><p>Raccolta di foglie, riordino e preparazione degli spazi ai cambi di stagione.</p></article>
-      <article class="service" tabindex="0" role="button" aria-label="Scopri Interventi su richiesta"><div class="service-icon">＋</div><span class="arr">↗</span><h3>Interventi su richiesta</h3><p>Hai un lavoro specifico in mente? Raccontacelo e valutiamo insieme come procedere.</p></article>
+      <article class="service service--potatura-siepi" tabindex="0" role="button" aria-label="Scopri Potatura e siepi"><div class="service-icon">✂&#xfe0e;</div><span class="arr">↗</span><h3>Potatura e siepi</h3><p>Potature e rifiniture per mantenere piante e siepi ordinate e in salute.</p></article>
+      <article class="service service--manutenzione-giardini" tabindex="0" role="button" aria-label="Scopri Manutenzione giardini"><div class="service-icon">♧</div><span class="arr">↗</span><h3>Manutenzione giardini</h3><p>Cura regolare del prato e delle aree verdi, secondo la stagione e le necessità.</p></article>
+      <article class="service service--progettazione-verde" tabindex="0" role="button" aria-label="Scopri Progettazione del verde"><div class="service-icon">⌂</div><span class="arr">↗</span><h3>Progettazione del verde</h3><p>Idee e soluzioni per organizzare al meglio giardini, cortili e spazi esterni.</p></article>
+      <article class="service service--prato-aiuole" tabindex="0" role="button" aria-label="Scopri Prato e aiuole"><div class="service-icon">❋</div><span class="arr">↗</span><h3>Prato e aiuole</h3><p>Realizzazione e riordino di superfici verdi e aiuole per dare carattere al giardino.</p></article>
+      <article class="service service--pulizia-stagionale" tabindex="0" role="button" aria-label="Scopri Pulizia stagionale"><div class="service-icon">♻&#xfe0e;</div><span class="arr">↗</span><h3>Pulizia stagionale</h3><p>Raccolta di foglie, riordino e preparazione degli spazi ai cambi di stagione.</p></article>
+      <article class="service service--interventi-richiesta" tabindex="0" role="button" aria-label="Scopri Interventi su richiesta"><div class="service-icon">＋</div><span class="arr">↗</span><h3>Interventi su richiesta</h3><p>Hai un lavoro specifico in mente? Raccontacelo e valutiamo insieme come procedere.</p></article>
     </div>
       <div class="plant-finder"><h3>Consigli sulle piante</h3><p>Cerca una pianta per vedere le informazioni botaniche disponibili e le indicazioni di cura.</p><form class="plant-search" id="plant-search"><input id="plant-query" type="search" minlength="2" placeholder="Es. rosa, acero, lavanda" aria-label="Nome della pianta" required><button class="button" type="submit">Cerca <span>↗</span></button></form><p class="plant-status" id="plant-status" aria-live="polite"></p><div class="plant-results" id="plant-results"></div><small>Dati botanici da <a href="https://perenual.com" target="_blank" rel="noopener">Perenual</a>.</small></div>
     </div></section>
