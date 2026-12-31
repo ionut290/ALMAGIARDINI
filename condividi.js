@@ -34,6 +34,33 @@
     return trigger;
   }
 
+  function previewUrl(destination) {
+    const origin = location.hostname.endsWith('.github.io') ? 'https://almagiardini.pages.dev' : location.origin;
+    const url = new URL('/anteprima/', origin);
+    const anchor = destination.hash.slice(1);
+    const category = destination.searchParams.get('categoria');
+    const key = category?.toLowerCase().replaceAll(' ', '-');
+    const plant = destination.searchParams.get('plant');
+    const news = destination.searchParams.get('notizia');
+    const pathname = destination.pathname.replace(/\.html$/, '');
+
+    if (news && anchor === 'notizia-condivisa') {
+      url.pathname += 'notizia';
+      url.searchParams.set('url', news);
+    } else if (plant && /^\d{1,12}$/.test(plant)) {
+      url.pathname += 'pianta/' + plant;
+      if (key) url.searchParams.set('servizio', key);
+    } else if (key && pathname.endsWith('/consigli-verde')) {
+      url.pathname += 'servizio/' + key;
+      if (anchor) url.searchParams.set('sezione', anchor);
+    } else if (pathname.endsWith('/potature-siepi')) {
+      url.pathname += anchor === 'ricerca-piante' ? 'ricerca-potature-siepi' : 'potature-siepi';
+    } else {
+      url.pathname += anchor || 'sito';
+    }
+    return url;
+  }
+
   let dialog;
   let opener;
   function buildDialog() {
@@ -91,8 +118,9 @@
   document.addEventListener('click', event => {
     const trigger = event.target.closest('button[data-share]');
     if (!trigger) return;
-    const url = new URL(trigger.dataset.share, cleanPage);
-    if (url.origin !== location.origin) return;
+    const destination = new URL(trigger.dataset.share, cleanPage);
+    if (destination.origin !== location.origin) return;
+    const url = previewUrl(destination);
     const title = trigger.dataset.shareTitle || 'ALMAGIARDINI';
     opener = trigger;
     dialog ??= buildDialog();
