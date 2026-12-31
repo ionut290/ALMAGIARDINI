@@ -48,6 +48,7 @@ service cloud.firestore {
         && (!('phone' in request.resource.data) || request.resource.data.phone is string);
 
       allow delete: if false;
+
     }
 
     match /requests/{requestId} {
@@ -96,6 +97,27 @@ service cloud.firestore {
           || (request.resource.data['adminNote'] is string && request.resource.data['adminNote'].size() <= 2000));
 
       allow delete: if false;
+
+      match /photos/{photoId} {
+        function ownsRequest() {
+          return signedIn()
+            && get(/databases/$(database)/documents/requests/$(requestId)).data.ownerUid == request.auth.uid;
+        }
+
+        allow create: if ownsRequest()
+          && request.resource.data.keys().hasOnly(['name', 'contentType', 'data', 'createdAt'])
+          && request.resource.data.keys().hasAll(['name', 'contentType', 'data', 'createdAt'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 120
+          && request.resource.data.contentType == 'image/jpeg'
+          && request.resource.data.data is string
+          && request.resource.data.data.size() <= 260000
+          && request.resource.data.data.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')
+          && request.resource.data.createdAt == request.time;
+
+        allow get, list: if ownsRequest() || isAdmin();
+        allow update, delete: if false;
+      }
     }
 
     match /{document=**} {
