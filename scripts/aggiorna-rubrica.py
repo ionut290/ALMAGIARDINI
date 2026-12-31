@@ -97,7 +97,17 @@ def refresh():
 
     if not any(updates.values()):
         raise SystemExit("Nessuna notizia disponibile. Il file esistente è stato conservato.")
-    OUTPUT.write_text(json.dumps({"sources": updates}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    previous_archive = old_payload.get("archive", {})
+    archive = {}
+    for key in SOURCES:
+        issues = {}
+        for article in [*updates[key], *saved.get(key, []), *previous_archive.get(key, [])]:
+            issues.setdefault(article["url"], article)
+        archive[key] = list(issues.values())[:100]
+    OUTPUT.write_text(
+        json.dumps({"sources": updates, "archive": archive}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":

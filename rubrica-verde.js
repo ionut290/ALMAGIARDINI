@@ -99,6 +99,9 @@ if (track) {
     event.preventDefault();
     move(event.key === 'ArrowLeft' ? -1 : 1);
   });
+  carousel.addEventListener('click', event => {
+    if (event.target.closest('button[data-share]')) setRotation(false);
+  });
   carousel.addEventListener('focusin', event => {
     if (event.target !== rotation && event.target.matches(':focus-visible')) setRotation(false);
   });
@@ -158,13 +161,66 @@ if (track) {
     });
   }
 
+  for (const slide of track.querySelectorAll('.journal-slide[id]')) {
+    const story = slide.querySelector('.journal-story');
+    story.append(AlmaShare.button('#' + slide.id, story.querySelector('h3').textContent));
+  }
+
+  function showSharedSlide(scroll = true) {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.parentElement !== track) return;
+    setRotation(false);
+    goTo([...track.children].indexOf(target), true);
+    if (scroll) carousel.scrollIntoView({ behavior: 'instant', block: 'start' });
+    updateControls();
+  }
+
+  function sharedNewsUrl(original) {
+    return AlmaShare.pageUrl('./', { notizia: original }, 'notizia-condivisa');
+  }
+
+  function savedNewsSlide() {
+    if (location.hash !== '#notizia-condivisa') return null;
+    const original = new URLSearchParams(location.search).get('notizia');
+    if (!original || original.length > 700) return null;
+    let url;
+    try {
+      url = new URL(original);
+    } catch {
+      return null;
+    }
+    const source = sources.find(item => url.href.startsWith(item.base) &&
+      url.pathname.length > new URL(item.base).pathname.length);
+    if (!source || url.username || url.password) return null;
+    const slide = newsSlide.cloneNode(true);
+    slide.removeAttribute('data-news-slide');
+    slide.id = 'notizia-condivisa';
+    slide.querySelector('.journal-media').src = source.photo;
+    slide.querySelector('.journal-topic').textContent = source.label;
+    slide.querySelector('h3').textContent = 'Notizia condivisa';
+    slide.querySelector('.journal-headlines').replaceChildren(
+      newsRow({ title: 'Apri la notizia originale', url: url.href }, source.base)
+    );
+    newsSlide.before(slide);
+    return { slide, source, url: url.href };
+  }
+
+  for (const link of newsSlide.querySelectorAll('.journal-headlines a')) {
+    link.after(AlmaShare.button(sharedNewsUrl(link.href), link.textContent));
+  }
+  const sharedNews = savedNewsSlide();
+  window.addEventListener('hashchange', () => showSharedSlide());
+  window.addEventListener('load', () => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.parentElement === track && track.children[activeIndex()] === target) showSharedSlide();
+  }, { once: true });
   controls.hidden = false;
   setRotation(automatic);
   updateControls();
+  showSharedSlide();
 
   function newsRow(article, base) {
-    if (typeof article?.title !== 'string' || typeof article?.url !== 'string' ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(article.date)) return null;
+    if (typeof article?.title !== 'string' || typeof article?.url !== 'string') return null;
     let url;
     try {
       url = new URL(article.url);
@@ -172,16 +228,19 @@ if (track) {
       return null;
     }
     const date = new Date(`${article.date}T00:00:00Z`);
-    if (!url.href.startsWith(base) || !Number.isFinite(date.getTime())) return null;
+    if (!url.href.startsWith(base)) return null;
 
     const row = document.createElement('li');
     const time = document.createElement('time');
-    time.dateTime = article.date;
-    time.textContent = dateFormat.format(date);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(article.date) && Number.isFinite(date.getTime())) {
+      time.dateTime = article.date;
+      time.textContent = dateFormat.format(date);
+      row.append(time);
+    }
     const link = document.createElement('a');
     link.href = url.href;
     link.textContent = article.title;
-    row.append(time, link);
+    row.append(link, AlmaShare.button(sharedNewsUrl(url.href), article.title));
     return row;
   }
 
@@ -190,6 +249,16 @@ if (track) {
       const response = await fetch('assets/rubrica/notizie.json');
       if (!response.ok) return;
       const snapshot = await response.json();
+      const active = track.children[activeIndex()];
+      if (sharedNews) {
+        const archive = snapshot.archive?.[sharedNews.source.key] ?? [];
+        const current = snapshot.sources?.[sharedNews.source.key] ?? [];
+        const article = [...current, ...archive].find(item => item.url === sharedNews.url);
+        if (article) {
+          const row = newsRow(article, sharedNews.source.base);
+          if (row) sharedNews.slide.querySelector('.journal-headlines').replaceChildren(row);
+        }
+      }
       const saved = snapshot.sources ?? { fitosanitario: snapshot.articles };
       const firstPages = [];
       const morePages = [];
@@ -199,9 +268,10 @@ if (track) {
         if (items.length) firstPages.push({ source, rows: items.slice(0, 2) });
         if (items.length > 2) morePages.push({ source, rows: items.slice(2) });
       }
-      const stories = [...track.children].slice(2);
+      const stories = [...track.querySelectorAll('.journal-slide[id^="rubrica-"]')].slice(1);
       [...firstPages, ...morePages].forEach(({ source, rows }, index) => {
         const slide = index === 0 ? newsSlide : newsSlide.cloneNode(true);
+        if (index > 0) slide.removeAttribute('data-news-slide');
         slide.querySelector('.journal-media').src = source.photo;
         slide.querySelector('.journal-topic').textContent = source.label;
         slide.querySelector('h3').textContent = 'Notizie dal verde';
@@ -212,6 +282,7 @@ if (track) {
           else track.append(slide);
         }
       });
+      if (active?.id && location.hash === '#' + active.id) showSharedSlide(false);
       updateControls();
     } catch {
       // Keep the published fallback if the news snapshot is temporarily unavailable.

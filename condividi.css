@@ -1,0 +1,78 @@
+.share-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid #cbd4c8;
+  border-radius: 999px;
+  background: #f6f5ee;
+  color: #183b2c;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.share-link:hover { background: #e6edd9; }
+.share-link:focus-visible, .alma-share :focus-visible { outline: 2px solid #55723c; outline-offset: 3px; }
+.alma-share {
+  box-sizing: border-box;
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  border: 1px solid #dfe4d9;
+  border-radius: 20px;
+  padding: 22px;
+  background: #f6f5ee;
+  color: #183b2c;
+}
+.alma-share::backdrop { background: rgb(10 25 17 / 65%); }
+.alma-share h2 { margin: 0 46px 8px 0; font: 500 32px/1.1 Georgia, serif; }
+.alma-share-title { margin: 0 0 15px; font-size: 15px; font-weight: 750; overflow-wrap: anywhere; }
+.alma-share label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 700; }
+.alma-share input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd4c8;
+  border-radius: 8px;
+  background: white;
+  color: #183b2c;
+  font: inherit;
+  font-size: 16px;
+}
+.alma-share-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #e6edd9;
+  color: #183b2c;
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+.alma-share-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.alma-share-actions a, .alma-share-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: #e6edd9;
+  color: #183b2c;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
+}
+.alma-share-actions button[hidden] { display: none; }
+.alma-share-actions [data-share-copy] { background: #183b2c; color: white; }
+.alma-share-feedback { margin: 8px 0 0; font-size: 13px; }
