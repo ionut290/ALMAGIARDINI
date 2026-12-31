@@ -15,8 +15,7 @@ export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const ADMIN_EMAILS = new Set([
-  'almagiardiniweb@gmail.com',
-  'almagiardini.bologna@gmail.com'
+  'almagiardiniweb@gmail.com'
 ]);
 
 export const SERVICES = [
