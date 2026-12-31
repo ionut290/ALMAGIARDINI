@@ -52,7 +52,7 @@ service cloud.firestore {
     }
 
     match /requests/{requestId} {
-      allow create: if signedIn()
+      allow create: if (signedIn()
         && request.resource.data.keys().hasOnly([
           'ownerUid', 'name', 'email', 'phone', 'service', 'area',
           'description', 'location', 'status', 'createdAt', 'updatedAt'
@@ -79,14 +79,49 @@ service cloud.firestore {
         && request.resource.data['status'] == 'Nuova'
         && request.resource.data['createdAt'] == request.time
         && request.resource.data['updatedAt'] == request.time
-        && (!request.resource.data.keys().hasAny(['location']) || request.resource.data['location'] is string);
+        && (!request.resource.data.keys().hasAny(['location']) || request.resource.data['location'] is string))
+        || (isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'name', 'email', 'phone', 'service', 'area', 'description', 'location',
+          'address', 'source', 'status', 'scheduledStart', 'scheduledEnd',
+          'latitude', 'longitude', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'name', 'phone', 'email', 'service', 'area', 'description', 'source',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data['name'] is string
+        && request.resource.data['name'].size() >= 2
+        && request.resource.data['name'].size() <= 100
+        && request.resource.data['phone'] is string
+        && request.resource.data['phone'].size() <= 30
+        && request.resource.data['email'] is string
+        && request.resource.data['email'].size() <= 254
+        && validService(request.resource.data['service'])
+        && request.resource.data['area'] is string
+        && request.resource.data['area'].size() >= 2
+        && request.resource.data['area'].size() <= 120
+        && request.resource.data['description'] is string
+        && request.resource.data['description'].size() >= 10
+        && request.resource.data['description'].size() <= 4000
+        && request.resource.data['source'] in ['Telefono', 'WhatsApp', 'E-mail', 'Di persona', 'Altro']
+        && request.resource.data['status'] == 'Nuova'
+        && request.resource.data['createdAt'] == request.time
+        && request.resource.data['updatedAt'] == request.time
+        && (!('address' in request.resource.data) || request.resource.data['address'] is string)
+        && (!('location' in request.resource.data) || request.resource.data['location'] is string)
+        && (!('scheduledStart' in request.resource.data) || request.resource.data['scheduledStart'] is string)
+        && (!('scheduledEnd' in request.resource.data) || request.resource.data['scheduledEnd'] is string)
+        && (!('latitude' in request.resource.data) || (request.resource.data['latitude'] is number && request.resource.data['latitude'] >= -90 && request.resource.data['latitude'] <= 90))
+        && (!('longitude' in request.resource.data) || (request.resource.data['longitude'] is number && request.resource.data['longitude'] >= -180 && request.resource.data['longitude'] <= 180)));
 
       allow get, list: if signedIn()
         && (resource.data['ownerUid'] == request.auth.uid || isAdmin());
 
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'status', 'adminNote', 'updatedAt'
+          'status', 'adminNote', 'updatedAt', 'scheduledStart', 'scheduledEnd',
+          'latitude', 'longitude', 'location', 'address', 'source'
         ])
         && request.resource.data['status'] in [
           'Nuova', 'In valutazione', 'Preventivo inviato',
@@ -94,7 +129,14 @@ service cloud.firestore {
         ]
         && request.resource.data['updatedAt'] == request.time
         && (!request.resource.data.keys().hasAny(['adminNote'])
-          || (request.resource.data['adminNote'] is string && request.resource.data['adminNote'].size() <= 2000));
+          || (request.resource.data['adminNote'] is string && request.resource.data['adminNote'].size() <= 2000))
+        && (!('scheduledStart' in request.resource.data) || request.resource.data['scheduledStart'] is string)
+        && (!('scheduledEnd' in request.resource.data) || request.resource.data['scheduledEnd'] is string)
+        && (!('latitude' in request.resource.data) || (request.resource.data['latitude'] is number && request.resource.data['latitude'] >= -90 && request.resource.data['latitude'] <= 90))
+        && (!('longitude' in request.resource.data) || (request.resource.data['longitude'] is number && request.resource.data['longitude'] >= -180 && request.resource.data['longitude'] <= 180))
+        && (!('location' in request.resource.data) || request.resource.data['location'] is string)
+        && (!('address' in request.resource.data) || request.resource.data['address'] is string)
+        && (!('source' in request.resource.data) || request.resource.data['source'] is string);
 
       allow delete: if false;
 
