@@ -51,6 +51,16 @@ service cloud.firestore {
 
     }
 
+    match /priceLists/{listId} {
+      allow read, create, update, delete: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'entries', 'createdAt', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.entries is list
+        && request.resource.data.entries.size() <= 700;
+    }
+
     match /requests/{requestId} {
       allow create: if (signedIn()
         && request.resource.data.keys().hasOnly([
@@ -152,6 +162,56 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time);
 
       allow delete: if false;
+
+      match /quotes/{quoteId} {
+        function quoteRequestOwned() {
+          return signedIn()
+            && get(/databases/$(database)/documents/requests/$(requestId)).data.ownerUid == request.auth.uid;
+        }
+
+        allow get, list: if isAdmin() || quoteRequestOwned();
+
+        allow create: if isAdmin()
+          && request.resource.data.keys().hasOnly([
+            'ownerUid', 'clientEmail', 'number', 'title', 'priceListId',
+            'priceListName', 'lines', 'subtotal', 'vatRate', 'vatAmount',
+            'total', 'notes', 'validUntil', 'status', 'createdAt',
+            'updatedAt', 'sentAt'
+          ])
+          && request.resource.data.keys().hasAll([
+            'ownerUid', 'clientEmail', 'number', 'title', 'priceListId',
+            'priceListName', 'lines', 'subtotal', 'vatRate', 'vatAmount',
+            'total', 'notes', 'validUntil', 'status', 'createdAt',
+            'updatedAt', 'sentAt'
+          ])
+          && request.resource.data.ownerUid == get(/databases/$(database)/documents/requests/$(requestId)).data.get('ownerUid', '')
+          && request.resource.data.clientEmail == get(/databases/$(database)/documents/requests/$(requestId)).data.get('email', '')
+          && request.resource.data.lines is list
+          && request.resource.data.lines.size() > 0
+          && request.resource.data.lines.size() <= 50
+          && request.resource.data.subtotal is number
+          && request.resource.data.vatRate is number
+          && request.resource.data.vatAmount is number
+          && request.resource.data.total is number
+          && request.resource.data.status in ['Bozza', 'Inviato']
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        allow update: if isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'sentAt', 'updatedAt'])
+          && request.resource.data.status in ['Bozza', 'Inviato']
+          && request.resource.data.updatedAt == request.time
+          || quoteRequestOwned()
+          && resource.data.status == 'Inviato'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'responseNote', 'respondedAt', 'updatedAt'])
+          && request.resource.data.status in ['Accettato', 'Da chiarire', 'Rifiutato']
+          && request.resource.data.responseNote is string
+          && request.resource.data.responseNote.size() <= 1000
+          && request.resource.data.respondedAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        allow delete: if false;
+      }
 
       match /photos/{photoId} {
         function ownsRequest() {
