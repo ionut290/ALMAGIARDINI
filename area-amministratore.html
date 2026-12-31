@@ -97,6 +97,19 @@
           const row = document.createElement('p'); const strong = document.createElement('b'); strong.textContent = `${label}: `; row.append(strong, document.createTextNode(value || '—')); details.append(row);
         }
         const description = document.createElement('div'); description.className = 'description'; description.textContent = item.description || '';
+        const photosBox = document.createElement('div'); photosBox.className = 'details';
+        const photosButton = document.createElement('button'); photosButton.type = 'button'; photosButton.className = 'btn secondary'; photosButton.textContent = 'Mostra foto allegate';
+        photosButton.addEventListener('click', async () => {
+          if (photosBox.childElementCount) { photosBox.replaceChildren(); photosButton.textContent = 'Mostra foto allegate'; return; }
+          photosButton.disabled = true;
+          try {
+            const photos = await getDocs(collection(db, 'requests', item.id, 'photos'));
+            if (!photos.size) { const empty = document.createElement('p'); empty.textContent = 'Nessuna foto allegata.'; photosBox.append(empty); }
+            photos.docs.forEach((photoDoc) => { const image = document.createElement('img'); image.src = photoDoc.data().data; image.alt = photoDoc.data().name || 'Foto allegata dal cliente'; image.style.cssText = 'width:min(100%,360px);height:220px;object-fit:cover;border-radius:12px'; photosBox.append(image); });
+            photosButton.textContent = 'Nascondi foto';
+          } catch { const error = document.createElement('p'); error.textContent = 'Non è stato possibile caricare le foto.'; photosBox.append(error); }
+          photosButton.disabled = false;
+        });
         const edit = document.createElement('div'); edit.className = 'request-edit';
         const statusLabel = document.createElement('label'); statusLabel.textContent = 'Stato';
         const select = document.createElement('select'); select.setAttribute('aria-label', `Stato richiesta ${item.id}`);
@@ -117,7 +130,7 @@
           } catch { $('admin-message').textContent = 'Non è stato possibile salvare. Riprova.'; save.disabled = false; }
         });
         edit.append(statusLabel, noteLabel, save);
-        card.append(top, details, description, edit);
+        card.append(top, details, description, photosButton, photosBox, edit);
         return card;
       }));
     }
