@@ -115,7 +115,13 @@ service cloud.firestore {
         && (!('latitude' in request.resource.data) || (request.resource.data['latitude'] is number && request.resource.data['latitude'] >= -90 && request.resource.data['latitude'] <= 90))
         && (!('longitude' in request.resource.data) || (request.resource.data['longitude'] is number && request.resource.data['longitude'] >= -180 && request.resource.data['longitude'] <= 180)));
 
-      allow get, list: if signedIn()
+      allow get: if signedIn()
+        && (resource.data['ownerUid'] == request.auth.uid
+          || isAdmin()
+          || (!('ownerUid' in resource.data)
+            && resource.data.email == request.auth.token.email));
+
+      allow list: if signedIn()
         && (resource.data['ownerUid'] == request.auth.uid || isAdmin());
 
       allow update: if isAdmin()
@@ -136,7 +142,14 @@ service cloud.firestore {
         && (!('longitude' in request.resource.data) || (request.resource.data['longitude'] is number && request.resource.data['longitude'] >= -180 && request.resource.data['longitude'] <= 180))
         && (!('location' in request.resource.data) || request.resource.data['location'] is string)
         && (!('address' in request.resource.data) || request.resource.data['address'] is string)
-        && (!('source' in request.resource.data) || request.resource.data['source'] is string);
+        && (!('source' in request.resource.data) || request.resource.data['source'] is string)
+        || (signedIn()
+          && !('ownerUid' in resource.data)
+          && resource.data.email == request.auth.token.email
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerUid', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time);
 
       allow delete: if false;
 
@@ -160,6 +173,60 @@ service cloud.firestore {
         allow get, list: if ownsRequest() || isAdmin();
         allow update, delete: if false;
       }
+
+      match /messages/{messageId} {
+        function ownsConversation() {
+          return signedIn()
+            && get(/databases/$(database)/documents/requests/$(requestId)).data.ownerUid == request.auth.uid;
+        }
+
+        allow get, list: if isAdmin() || ownsConversation();
+        allow create: if request.resource.data.keys().hasOnly([
+            'text', 'senderRole', 'senderUid', 'createdAt', 'type'
+          ])
+          && request.resource.data.keys().hasAll([
+            'text', 'senderRole', 'senderUid', 'createdAt', 'type'
+          ])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 2
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && ((isAdmin()
+              && request.resource.data.senderRole == 'admin'
+              && request.resource.data.type == 'richiesta')
+            || (ownsConversation()
+              && request.resource.data.senderRole == 'customer'
+              && request.resource.data.type == 'risposta'));
+        allow update, delete: if false;
+      }
+    }
+
+    // Queue compatible with Firebase's Trigger Email extension. Recipients are
+    // restricted to the customer on the request or the fixed company address.
+    match /mail/{mailId} {
+      function validMailMessage() {
+        return request.resource.data.message is map
+          && request.resource.data.message.keys().hasOnly(['subject', 'text'])
+          && request.resource.data.message.keys().hasAll(['subject', 'text'])
+          && request.resource.data.message.subject is string
+          && request.resource.data.message.subject.size() <= 180
+          && request.resource.data.message.text is string
+          && request.resource.data.message.text.size() <= 6000;
+      }
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['to', 'message', 'requestId', 'createdAt'])
+        && request.resource.data.keys().hasAll(['to', 'message', 'requestId', 'createdAt'])
+        && request.resource.data.to is string
+        && request.resource.data.createdAt == request.time
+        && validMailMessage()
+        && ((isAdmin()
+            && exists(/databases/$(database)/documents/requests/$(request.resource.data.requestId))
+            && get(/databases/$(database)/documents/requests/$(request.resource.data.requestId)).data.email == request.resource.data.to)
+          || (request.resource.data.to == 'almagiardiniweb@gmail.com'
+            && get(/databases/$(database)/documents/requests/$(request.resource.data.requestId)).data.ownerUid == request.auth.uid));
+      allow read, update, delete: if false;
     }
 
     match /{document=**} {
