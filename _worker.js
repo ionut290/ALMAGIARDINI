@@ -295,13 +295,16 @@ async function newsArticleImage(articleUrl) {
     const html = await response.text();
     const tags = html.match(/<meta\\b[^>]*>/gi) ?? [];
     for (const tag of tags) {
-      const attribute = name => {
-        const match = tag.match(new RegExp('(?:^|\\\\s)' + name + '\\\\s*=\\\\s*(?:"([^"]*)"|\\\\x27([^\\\\x27]*)\\\\x27|([^\\\\s>]+))', 'i'));
-        return match?.[1] ?? match?.[2] ?? match?.[3] ?? '';
-      };
-      const property = (attribute('property') || attribute('name')).toLowerCase();
+      const attributes = Object.fromEntries(
+        [...tag.matchAll(/([:\\w-]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/g)]
+          .map(([, name, doubleQuoted, singleQuoted, bare]) => [
+            name.toLowerCase(),
+            doubleQuoted ?? singleQuoted ?? bare ?? ''
+          ])
+      );
+      const property = (attributes.property || attributes.name || '').toLowerCase();
       if (property !== 'og:image' && property !== 'twitter:image') continue;
-      const value = attribute('content')
+      const value = (attributes.content || '')
         .replace(/&amp;/gi, '&')
         .replace(/&#0*38;/gi, '&')
         .replace(/&quot;/gi, '"')
@@ -335,7 +338,7 @@ async function newsPreview(url, env) {
   try {
     const response = await env.ASSETS.fetch(asset(url.origin, '/assets/rubrica/notizie.json'));
     const snapshot = response.ok ? await response.json() : {};
-    const article = [...(snapshot.sources?.[key] ?? []), ...(snapshot.archive?.[key] ?? [])]
+    article = [...(snapshot.sources?.[key] ?? []), ...(snapshot.archive?.[key] ?? [])]
       .find(item => item.url === articleUrl.href);
     if (article?.title) {
       title = article.title;
@@ -345,7 +348,7 @@ async function newsPreview(url, env) {
   const destination = new URL(HOME, url.origin);
   destination.searchParams.set('notizia', articleUrl.href);
   destination.hash = 'notizia-condivisa';
-  const imageUrl = typeof article?.image === 'string' ? article.image : await newsArticleImage(articleUrl);
+  const imageUrl = typeof article?.image === 'string'\n    ? new URL(article.image, url.origin).href\n    : await newsArticleImage(articleUrl);
   return { title, description, photo, imageUrl, destination, params: { url: articleUrl.href } };
 }
 
