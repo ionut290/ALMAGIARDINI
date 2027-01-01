@@ -7,7 +7,7 @@ const cards = {
   lavori: ['I lavori di ALMAGIARDINI', 'Guarda le foto prima e dopo gli interventi di cura del verde.', 'aiuola-via-mengoli'],
   azienda: ['Chi siamo · ALMAGIARDINI', 'Come ci prendiamo cura di giardini e spazi verdi a Bologna.', 'interventi-richiesta'],
   'come-lavoriamo': ['Come lavoriamo · ALMAGIARDINI', 'Dal primo contatto al sopralluogo e al lavoro finito.', 'progettazione-verde'],
-  contatti: ['Contatti ALMAGIARDINI', 'Contatta ALMAGIARDINI per un sopralluogo o un preventivo.', 'giardino'],
+  contatti: ['Dal primo contatto al lavoro finito', 'Descrivi il tuo spazio: valutiamo insieme l’intervento, concordiamo i dettagli e ci prendiamo cura del lavoro.', 'interventi-richiesta'],
   'potature-siepi': ['Potature e siepi', 'Cerca una pianta e scopri le caratteristiche botaniche delle specie da giardino.', 'potatura-siepi', '/potature-siepi'],
   'ricerca-potature-siepi': ['Ricerca botanica · Potature e siepi', 'Cerca ligustro, fotinia, alloro e altre piante da siepe.', 'potatura-siepi', '/potature-siepi#ricerca-piante'],
   'rubrica-verde': ['Il verde da vicino', 'Consigli di giardinaggio, salute delle piante, notizie e video.', 'prato-aiuole'],
