@@ -7,7 +7,7 @@ const cards = {
   lavori: ['I lavori di ALMAGIARDINI', 'Guarda le foto prima e dopo gli interventi di cura del verde.', 'aiuola-via-mengoli'],
   azienda: ['Chi siamo · ALMAGIARDINI', 'Come ci prendiamo cura di giardini e spazi verdi a Bologna.', 'interventi-richiesta'],
   'come-lavoriamo': ['Come lavoriamo · ALMAGIARDINI', 'Dal primo contatto al sopralluogo e al lavoro finito.', 'progettazione-verde'],
-  contatti: ['Dal primo contatto al lavoro finito', 'Descrivi il tuo spazio: valutiamo insieme l’intervento, concordiamo i dettagli e ci prendiamo cura del lavoro.', 'interventi-richiesta'],
+  contatti: ['Contatti ALMAGIARDINI', 'Contatta ALMAGIARDINI per un sopralluogo o un preventivo.', 'giardino'],
   'potature-siepi': ['Potature e siepi', 'Cerca una pianta e scopri le caratteristiche botaniche delle specie da giardino.', 'potatura-siepi', '/potature-siepi'],
   'ricerca-potature-siepi': ['Ricerca botanica · Potature e siepi', 'Cerca ligustro, fotinia, alloro e altre piante da siepe.', 'potatura-siepi', '/potature-siepi#ricerca-piante'],
   'rubrica-verde': ['Il verde da vicino', 'Consigli di giardinaggio, salute delle piante, notizie e video.', 'prato-aiuole'],
@@ -284,6 +284,36 @@ async function plantPhoto(request, env, id) {
   }));
 }
 
+async function newsArticleImage(articleUrl) {
+  try {
+    const response = await fetch(articleUrl.href, {
+      headers: { Accept: 'text/html,application/xhtml+xml' },
+      signal: AbortSignal.timeout(4500),
+      cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 21600, '400-599': 0 } }
+    });
+    if (!response.ok || !/html/i.test(response.headers.get('Content-Type') ?? '')) return null;
+    const html = await response.text();
+    const tags = html.match(/<meta\\b[^>]*>/gi) ?? [];
+    for (const tag of tags) {
+      const attribute = name => {
+        const match = tag.match(new RegExp('(?:^|\\\\s)' + name + '\\\\s*=\\\\s*(?:"([^"]*)"|\\\\x27([^\\\\x27]*)\\\\x27|([^\\\\s>]+))', 'i'));
+        return match?.[1] ?? match?.[2] ?? match?.[3] ?? '';
+      };
+      const property = (attribute('property') || attribute('name')).toLowerCase();
+      if (property !== 'og:image' && property !== 'twitter:image') continue;
+      const value = attribute('content')
+        .replace(/&amp;/gi, '&')
+        .replace(/&#0*38;/gi, '&')
+        .replace(/&quot;/gi, '"')
+        .trim();
+      if (!value) continue;
+      const image = new URL(value, articleUrl);
+      if (image.protocol === 'https:' && !image.username && !image.password && !image.port) return image.href;
+    }
+  } catch { /* Keep the article preview available if its source cannot be reached. */ }
+  return null;
+}
+
 async function newsPreview(url, env) {
   const original = url.searchParams.get('url');
   if (!original || original.length > 700) return null;
@@ -315,7 +345,8 @@ async function newsPreview(url, env) {
   const destination = new URL(HOME, url.origin);
   destination.searchParams.set('notizia', articleUrl.href);
   destination.hash = 'notizia-condivisa';
-  return { title, description, photo, destination, params: { url: articleUrl.href } };
+  const imageUrl = typeof article?.image === 'string' ? article.image : await newsArticleImage(articleUrl);
+  return { title, description, photo, imageUrl, destination, params: { url: articleUrl.href } };
 }
 
 async function resolvePreview(url, env, type, id) {
