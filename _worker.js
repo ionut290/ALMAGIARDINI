@@ -293,10 +293,10 @@ async function newsArticleImage(articleUrl) {
     });
     if (!response.ok || !/html/i.test(response.headers.get('Content-Type') ?? '')) return null;
     const html = await response.text();
-    const tags = html.match(/<meta\\b[^>]*>/gi) ?? [];
+    const tags = html.match(/<meta\b[^>]*>/gi) ?? [];
     for (const tag of tags) {
       const attributes = Object.fromEntries(
-        [...tag.matchAll(/([:\\w-]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/g)]
+        [...tag.matchAll(/([:\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)]
           .map(([, name, doubleQuoted, singleQuoted, bare]) => [
             name.toLowerCase(),
             doubleQuoted ?? singleQuoted ?? bare ?? ''
@@ -335,6 +335,7 @@ async function newsPreview(url, env) {
   const [, source, photo] = newsSources[key];
   let title = 'Notizia da ' + source;
   let description = 'Leggi la notizia originale nella rubrica Il verde da vicino.';
+  let article = null;
   try {
     const response = await env.ASSETS.fetch(asset(url.origin, '/assets/rubrica/notizie.json'));
     const snapshot = response.ok ? await response.json() : {};
@@ -342,13 +343,20 @@ async function newsPreview(url, env) {
       .find(item => item.url === articleUrl.href);
     if (article?.title) {
       title = article.title;
-      description = `Notizia da ${source} nella rubrica ALMAGIARDINI.`;
+      description = 'Notizia da ' + source + ' nella rubrica ALMAGIARDINI.';
     }
   } catch { /* Keep the source name if an older headline is unavailable. */ }
   const destination = new URL(HOME, url.origin);
   destination.searchParams.set('notizia', articleUrl.href);
   destination.hash = 'notizia-condivisa';
-  const imageUrl = typeof article?.image === 'string'\n    ? new URL(article.image, url.origin).href\n    : await newsArticleImage(articleUrl);
+  let imageUrl = null;
+  if (typeof article?.image === 'string') {
+    try {
+      const image = new URL(article.image, url.origin);
+      if (image.protocol === 'https:' && !image.username && !image.password && !image.port) imageUrl = image.href;
+    } catch { /* Use the image published by the original article. */ }
+  }
+  imageUrl ??= await newsArticleImage(articleUrl);
   return { title, description, photo, imageUrl, destination, params: { url: articleUrl.href } };
 }
 
